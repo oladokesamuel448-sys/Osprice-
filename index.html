@@ -6,7 +6,7 @@
 <title>OSPrice - Check Market Price in Nigeria</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f6f7f9;color:#111;padding:14px}
+body{background:#f6f7f9;color:#111;padding:14px;padding-bottom:90px}
 header{background:#0b8a3e;color:#fff;padding:16px;border-radius:14px;text-align:center}
 header h1{font-size:26px}
 header p{font-size:13px;opacity:.9;margin-top:4px}
@@ -17,15 +17,20 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 .tabs button{white-space:nowrap;padding:9px 14px;border:1px solid #ddd;background:#fff;border-radius:999px;cursor:pointer}
 .tabs button.active{background:#0b8a3e;color:#fff;border-color:#0b8a3e}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.card h3{font-size:15px;min-height:38px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
+.card h3{font-size:15px;min-height:38px;padding-right:28px}
 .card .price{font-size:18px;font-weight:bold;color:#0b8a3e;margin:6px 0}
-.card small{color:#666;font-size:12px}
+.card small{color:#666;font-size:12px;display:block}
+.hist{font-size:12px;font-weight:bold;margin-top:4px}
+.up{color:#e11d48}.down{color:#0b8a3e}
+.fav{position:absolute;top:8px;right:10px;font-size:20px;cursor:pointer;border:0;background:none}
 .btns{display:flex;gap:6px;margin-top:10px}
 .btns a{flex:1;text-align:center;text-decoration:none;padding:9px 4px;border-radius:8px;font-size:12px;font-weight:bold}
-.jumia{background:#ff6a00;color:#fff}
-.konga{background:#ed017f;color:#fff}
-.jiji{background:#111;color:#fff}
+.jumia{background:#ff6a00;color:#fff}.konga{background:#ed017f;color:#fff}.jiji{background:#111;color:#fff}
+.smallbtn{width:100%;margin-top:8px;padding:8px;border:1px solid #ddd;background:#f1f1f1;border-radius:8px;cursor:pointer;font-size:12px}
+.addbtn{width:100%;margin-top:6px;padding:8px;background:#0b8a3e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold}
+.basket{position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.basket button{background:#0b8a3e;color:#fff;border:0;padding:8px 14px;border-radius:8px}
 .note{text-align:center;color:#666;font-size:12px;margin:14px 0}
 @media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style>
@@ -43,33 +48,40 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
-<p class="note">Prices are market estimates. Tap Check to confirm live price on store.</p>
+<p class="note">Prices are market estimates. Tap Check to confirm live price. Tap ❤️ to save, 🧺 to add to basket.</p>
+
+<div class="basket">
+<span id="basketText">🧺 Basket: 0 items • Total: ₦0</span>
+<button onclick="clearBasket()">Clear</button>
+</div>
 
 <script>
-const data=[
-{name:"Rice 50kg - Mama Gold",cat:"Food",price:"₦82,500",market:"Mile 12, Lagos"},
-{name:"Rice 50kg - Royal Stallion",cat:"Food",price:"₦79,000",market:"Mile 12, Lagos"},
-{name:"Indomie Super Pack (40)",cat:"Food",price:"₦9,800",market:"Oshodi Market"},
-{name:"Indomie Hungry Man (24)",cat:"Food",price:"₦7,500",market:"Oshodi Market"},
-{name:"Groundnut Oil 5L - Devon King's",cat:"Food",price:"₦16,500",market:"Mile 12, Lagos"},
-{name:"Palm Oil 5L",cat:"Food",price:"₦13,200",market:"Mile 12, Lagos"},
-{name:"Coca-Cola 50cl x12",cat:"Drinks",price:"₦6,800",market:"Oshodi Market"},
-{name:"Maltina Can x12",cat:"Drinks",price:"₦9,200",market:"Oshodi Market"},
-{name:"Peak Milk 900g",cat:"Food",price:"₦8,900",market:"Ikeja Market"},
-{name:"Golden Penny Spaghetti 500g",cat:"Food",price:"₦1,450",market:"Mile 12, Lagos"},
-{name:"Dangote Sugar 1kg",cat:"Food",price:"₦2,100",market:"Mile 12, Lagos"},
-{name:"Tomato Paste 400g - Gino",cat:"Food",price:"₦1,250",market:"Oshodi Market"},
-{name:"Yam Tuber (Medium)",cat:"Food",price:"₦4,500",market:"Mile 12, Lagos"},
-{name:"Beans 1 Paint - Honey Beans",cat:"Food",price:"₦6,200",market:"Mile 12, Lagos"},
-{name:"Frozen Chicken 1kg",cat:"Food",price:"₦5,800",market:"Oshodi Market"},
-{name:"Detergent - Omo 1kg",cat:"Household",price:"₦4,300",market:"Ikeja Market"},
-{name:"Toilet Paper - Bello (12 Rolls)",cat:"Household",price:"₦5,500",market:"Ikeja Market"},
-{name:"Anker Power Bank 20000mAh",cat:"Electronics",price:"₦42,000",market:"Computer Village"},
-{name:"Oraimo FreePods",cat:"Electronics",price:"₦18,500",market:"Computer Village"},
-{name:"Infinix Hot 50",cat:"Electronics",price:"₦185,000",market:"Computer Village"},
+let data=[
+{name:"Rice 50kg - Mama Gold",cat:"Food",price:82500,old:80500,market:"Mile 12, Lagos",shop:"Mile 12: ₦82,500 • Shoprite: ₦88,000 • Jumia: ₦90,500"},
+{name:"Rice 50kg - Royal Stallion",cat:"Food",price:79000,old:82000,market:"Mile 12, Lagos",shop:"Mile 12: ₦79,000 • Shoprite: ₦84,000 • Jumia: ₦86,000"},
+{name:"Indomie Super Pack (40)",cat:"Food",price:9800,old:9500,market:"Oshodi Market",shop:"Oshodi: ₦9,800 • Shoprite: ₦10,500 • Jumia: ₦11,200"},
+{name:"Indomie Hungry Man (24)",cat:"Food",price:7500,old:7500,market:"Oshodi Market",shop:"Oshodi: ₦7,500 • Shoprite: ₦7,900 • Jumia: ₦8,400"},
+{name:"Groundnut Oil 5L - Devon King's",cat:"Food",price:16500,old:17200,market:"Mile 12, Lagos",shop:"Mile 12: ₦16,500 • Shoprite: ₦17,800 • Jumia: ₦18,500"},
+{name:"Palm Oil 5L",cat:"Food",price:13200,old:12900,market:"Mile 12, Lagos",shop:"Mile 12: ₦13,200 • Shoprite: ₦14,000 • Jumia: ₦14,500"},
+{name:"Coca-Cola 50cl x12",cat:"Drinks",price:6800,old:6500,market:"Oshodi Market",shop:"Oshodi: ₦6,800 • Shoprite: ₦7,200 • Jumia: ₦7,800"},
+{name:"Maltina Can x12",cat:"Drinks",price:9200,old:9200,market:"Oshodi Market",shop:"Oshodi: ₦9,200 • Shoprite: ₦9,800 • Jumia: ₦10,200"},
+{name:"Peak Milk 900g",cat:"Food",price:8900,old:9100,market:"Ikeja Market",shop:"Ikeja: ₦8,900 • Shoprite: ₦9,400 • Jumia: ₦9,900"},
+{name:"Golden Penny Spaghetti 500g",cat:"Food",price:1450,old:1350,market:"Mile 12, Lagos",shop:"Mile 12: ₦1,450 • Shoprite: ₦1,600 • Jumia: ₦1,750"},
+{name:"Dangote Sugar 1kg",cat:"Food",price:2100,old:2000,market:"Mile 12, Lagos",shop:"Mile 12: ₦2,100 • Shoprite: ₦2,300 • Jumia: ₦2,500"},
+{name:"Tomato Paste 400g - Gino",cat:"Food",price:1250,old:1250,market:"Oshodi Market",shop:"Oshodi: ₦1,250 • Shoprite: ₦1,400 • Jumia: ₦1,550"},
+{name:"Yam Tuber (Medium)",cat:"Food",price:4500,old:4800,market:"Mile 12, Lagos",shop:"Mile 12: ₦4,500 • Shoprite: ₦5,200"},
+{name:"Beans 1 Paint - Honey Beans",cat:"Food",price:6200,old:6000,market:"Mile 12, Lagos",shop:"Mile 12: ₦6,200 • Shoprite: ₦6,800"},
+{name:"Frozen Chicken 1kg",cat:"Food",price:5800,old:5600,market:"Oshodi Market",shop:"Oshodi: ₦5,800 • Shoprite: ₦6,400 • Jumia: ₦6,900"},
+{name:"Detergent - Omo 1kg",cat:"Household",price:4300,old:4300,market:"Ikeja Market",shop:"Ikeja: ₦4,300 • Shoprite: ₦4,600 • Jumia: ₦4,900"},
+{name:"Toilet Paper - Bello (12 Rolls)",cat:"Household",price:5500,old:5200,market:"Ikeja Market",shop:"Ikeja: ₦5,500 • Shoprite: ₦5,900"},
+{name:"Anker Power Bank 20000mAh",cat:"Electronics",price:42000,old:45000,market:"Computer Village",shop:"Computer Village: ₦42,000 • Jumia: ₦46,000"},
+{name:"Oraimo FreePods",cat:"Electronics",price:18500,old:18500,market:"Computer Village",shop:"Computer Village: ₦18,500 • Jumia: ₦20,000"},
+{name:"Infinix Hot 50",cat:"Electronics",price:185000,old:190000,market:"Computer Village",shop:"Computer Village: ₦185,000 • Jumia: ₦192,000"},
 ];
 let active="All";
-const cats=["All","Food","Drinks","Household","Electronics"];
+let favs=JSON.parse(localStorage.getItem("os_favs")||"[]");
+let basket=JSON.parse(localStorage.getItem("os_basket")||"[]");
+const cats=["All","Food","Drinks","Household","Electronics","❤️ Favourites"];
 const tabs=document.getElementById("tabs");
 cats.forEach(c=>{
   let b=document.createElement("button");
@@ -78,22 +90,54 @@ cats.forEach(c=>{
   b.onclick=()=>{active=c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();}
   tabs.appendChild(b);
 });
+function fmt(n){return "₦"+n.toLocaleString()}
+function toggleFav(name){
+  if(favs.includes(name)) favs=favs.filter(x=>x!==name); else favs.push(name);
+  localStorage.setItem("os_favs",JSON.stringify(favs)); render();
+}
+function addBasket(name){
+  basket.push(name); localStorage.setItem("os_basket",JSON.stringify(basket)); updateBasket(); alert(name+" added to basket 🧺");
+}
+function clearBasket(){basket=[];localStorage.setItem("os_basket",JSON.stringify(basket));updateBasket();}
+function updateBasket(){
+  let total=0; basket.forEach(n=>{let d=data.find(x=>x.name===n); if(d) total+=d.price;});
+  document.getElementById("basketText").textContent=`🧺 Basket: ${basket.length} items • Total: ${fmt(total)}`;
+}
+function updatePrice(name){
+  let p=prompt("What is the new price for "+name+"? Type number only, e.g 85000");
+  if(!p) return; p=parseInt(p.replace(/[^0-9]/g,""));
+  if(!p) return alert("Type correct number");
+  let d=data.find(x=>x.name===name); d.old=d.price; d.price=p;
+  alert("Thank you! Price updated to "+fmt(p)+" ✅"); render(); updateBasket();
+}
 function render(){
   let q=document.getElementById("q").value.toLowerCase();
-  let list=data.filter(d=>(active==="All"||d.cat===active)&&d.name.toLowerCase().includes(q));
-  document.getElementById("grid").innerHTML=list.map(d=>`
-  <div class="card">
+  let list=data.filter(d=>{
+    if(active==="❤️ Favourites") return favs.includes(d.name);
+    if(active!=="All" && d.cat!==active) return false;
+    return d.name.toLowerCase().includes(q);
+  });
+  document.getElementById("grid").innerHTML=list.map(d=>{
+    let diff=d.price-d.old;
+    let hist=diff===0?`<div class="hist">➖ Same as last week</div>`:diff>0?`<div class="hist up">↑ +${fmt(diff)} from last week</div>`:`<div class="hist down">↓ -${fmt(-diff)} cheaper now! 🔥</div>`;
+    let heart=favs.includes(d.name)?"❤️":"🤍";
+    return `<div class="card">
+    <button class="fav" onclick="toggleFav('${d.name.replace(/'/g,"")}')">${heart}</button>
     <h3>${d.name}</h3>
-    <div class="price">${d.price}</div>
+    <div class="price">${fmt(d.price)}</div>
+    ${hist}
     <small>${d.cat} • ${d.market}</small>
+    <small style="margin-top:4px;color:#0b8a3e;font-weight:bold">🏪 Cheapest: ${d.shop}</small>
     <div class="btns">
       <a class="jumia" target="_blank" rel="noopener" href="https://www.jumia.com.ng/catalog/?q=${encodeURIComponent(d.name)}">Check Jumia</a>
       <a class="konga" target="_blank" rel="noopener" href="https://www.konga.com/search?search=${encodeURIComponent(d.name)}">Konga</a>
       <a class="jiji" target="_blank" rel="noopener" href="https://jiji.ng/search?query=${encodeURIComponent(d.name)}">Jiji</a>
     </div>
-  </div>`).join("") || "<p>No result found</p>";
+    <button class="addbtn" onclick="addBasket('${d.name.replace(/'/g,"")}')">🧺 Add to Basket</button>
+    <button class="smallbtn" onclick="updatePrice('${d.name.replace(/'/g,"")}')">✏️ Price don change? Update am</button>
+    </div>`}).join("") || "<p>No result found</p>";
 }
-render();
+updateBasket(); render();
 </script>
 </body>
 </html>
