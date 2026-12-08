@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSPrice - Check Market Price in Nigeria</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f6f7f9;color:#111;padding:14px}
+header{background:#0b8a3e;color:#fff;padding:16px;border-radius:14px;text-align:center}
+header h1{font-size:26px}
+header p{font-size:13px;opacity:.9;margin-top:4px}
+.search{margin:14px 0;display:flex;gap:8px}
+.search input{flex:1;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.search button{padding:13px 16px;background:#111;color:#fff;border:0;border-radius:10px}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:8px}
+.tabs button{white-space:nowrap;padding:9px 14px;border:1px solid #ddd;background:#fff;border-radius:999px;cursor:pointer}
+.tabs button.active{background:#0b8a3e;color:#fff;border-color:#0b8a3e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h3{font-size:15px;min-height:38px}
+.card .price{font-size:18px;font-weight:bold;color:#0b8a3e;margin:6px 0}
+.card small{color:#666;font-size:12px}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns a{flex:1;text-align:center;text-decoration:none;padding:9px 4px;border-radius:8px;font-size:12px;font-weight:bold}
+.jumia{background:#ff6a00;color:#fff}
+.konga{background:#ed017f;color:#fff}
+.jiji{background:#111;color:#fff}
+.note{text-align:center;color:#666;font-size:12px;margin:14px 0}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛒 OSPrice</h1>
+<p>Check latest market price in Nigeria • Lagos • Updated today</p>
+</header>
+
+<div class="search">
+<input id="q" placeholder="Search rice, indomie, oil..." oninput="render()">
+<button onclick="render()">Search</button>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+<p class="note">Prices are market estimates. Tap Check to confirm live price on store.</p>
+
+<script>
+const data=[
+{name:"Rice 50kg - Mama Gold",cat:"Food",price:"₦82,500",market:"Mile 12, Lagos"},
+{name:"Rice 50kg - Royal Stallion",cat:"Food",price:"₦79,000",market:"Mile 12, Lagos"},
+{name:"Indomie Super Pack (40)",cat:"Food",price:"₦9,800",market:"Oshodi Market"},
+{name:"Indomie Hungry Man (24)",cat:"Food",price:"₦7,500",market:"Oshodi Market"},
+{name:"Groundnut Oil 5L - Devon King's",cat:"Food",price:"₦16,500",market:"Mile 12, Lagos"},
+{name:"Palm Oil 5L",cat:"Food",price:"₦13,200",market:"Mile 12, Lagos"},
+{name:"Coca-Cola 50cl x12",cat:"Drinks",price:"₦6,800",market:"Oshodi Market"},
+{name:"Maltina Can x12",cat:"Drinks",price:"₦9,200",market:"Oshodi Market"},
+{name:"Peak Milk 900g",cat:"Food",price:"₦8,900",market:"Ikeja Market"},
+{name:"Golden Penny Spaghetti 500g",cat:"Food",price:"₦1,450",market:"Mile 12, Lagos"},
+{name:"Dangote Sugar 1kg",cat:"Food",price:"₦2,100",market:"Mile 12, Lagos"},
+{name:"Tomato Paste 400g - Gino",cat:"Food",price:"₦1,250",market:"Oshodi Market"},
+{name:"Yam Tuber (Medium)",cat:"Food",price:"₦4,500",market:"Mile 12, Lagos"},
+{name:"Beans 1 Paint - Honey Beans",cat:"Food",price:"₦6,200",market:"Mile 12, Lagos"},
+{name:"Frozen Chicken 1kg",cat:"Food",price:"₦5,800",market:"Oshodi Market"},
+{name:"Detergent - Omo 1kg",cat:"Household",price:"₦4,300",market:"Ikeja Market"},
+{name:"Toilet Paper - Bello (12 Rolls)",cat:"Household",price:"₦5,500",market:"Ikeja Market"},
+{name:"Anker Power Bank 20000mAh",cat:"Electronics",price:"₦42,000",market:"Computer Village"},
+{name:"Oraimo FreePods",cat:"Electronics",price:"₦18,500",market:"Computer Village"},
+{name:"Infinix Hot 50",cat:"Electronics",price:"₦185,000",market:"Computer Village"},
+];
+let active="All";
+const cats=["All","Food","Drinks","Household","Electronics"];
+const tabs=document.getElementById("tabs");
+cats.forEach(c=>{
+  let b=document.createElement("button");
+  b.textContent=c;
+  if(c==="All") b.className="active";
+  b.onclick=()=>{active=c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();}
+  tabs.appendChild(b);
+});
+function render(){
+  let q=document.getElementById("q").value.toLowerCase();
+  let list=data.filter(d=>(active==="All"||d.cat===active)&&d.name.toLowerCase().includes(q));
+  document.getElementById("grid").innerHTML=list.map(d=>`
+  <div class="card">
+    <h3>${d.name}</h3>
+    <div class="price">${d.price}</div>
+    <small>${d.cat} • ${d.market}</small>
+    <div class="btns">
+      <a class="jumia" target="_blank" rel="noopener" href="https://www.jumia.com.ng/catalog/?q=${encodeURIComponent(d.name)}">Check Jumia</a>
+      <a class="konga" target="_blank" rel="noopener" href="https://www.konga.com/search?search=${encodeURIComponent(d.name)}">Konga</a>
+      <a class="jiji" target="_blank" rel="noopener" href="https://jiji.ng/search?query=${encodeURIComponent(d.name)}">Jiji</a>
+    </div>
+  </div>`).join("") || "<p>No result found</p>";
+}
+render();
+</script>
+</body>
+</html>
