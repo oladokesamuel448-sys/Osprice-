@@ -24,9 +24,9 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 .hist{font-size:12px;font-weight:bold;margin-top:4px}
 .up{color:#e11d48}.down{color:#0b8a3e}
 .fav{position:absolute;top:8px;right:10px;font-size:20px;cursor:pointer;border:0;background:none}
-.btns{display:flex;gap:6px;margin-top:10px}
-.btns a{flex:1;text-align:center;text-decoration:none;padding:9px 4px;border-radius:8px;font-size:12px;font-weight:bold}
-.jumia{background:#ff6a00;color:#fff}.konga{background:#ed017f;color:#fff}.jiji{background:#111;color:#fff}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.btns a{text-align:center;text-decoration:none;padding:9px 4px;border-radius:8px;font-size:12px;font-weight:bold}
+.jumia{background:#ff6a00;color:#fff}.konga{background:#ed017f;color:#fff}.jiji{background:#111;color:#fff}.bokku{background:#7c3aed;color:#fff}
 .smallbtn{width:100%;margin-top:8px;padding:8px;border:1px solid #ddd;background:#f1f1f1;border-radius:8px;cursor:pointer;font-size:12px}
 .addbtn{width:100%;margin-top:6px;padding:8px;background:#0b8a3e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold}
 .basket{position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
@@ -132,6 +132,7 @@ function render(){
       <a class="jumia" target="_blank" rel="noopener" href="https://www.jumia.com.ng/catalog/?q=${encodeURIComponent(d.name)}">Check Jumia</a>
       <a class="konga" target="_blank" rel="noopener" href="https://www.konga.com/search?search=${encodeURIComponent(d.name)}">Konga</a>
       <a class="jiji" target="_blank" rel="noopener" href="https://jiji.ng/search?query=${encodeURIComponent(d.name)}">Jiji</a>
+      <a class="bokku" target="_blank" rel="noopener" href="https://www.bokku.com/search?q=${encodeURIComponent(d.name)}">Bokku</a>
     </div>
     <button class="addbtn" onclick="addBasket('${d.name.replace(/'/g,"")}')">🧺 Add to Basket</button>
     <button class="smallbtn" onclick="updatePrice('${d.name.replace(/'/g,"")}')">✏️ Price don change? Update am</button>
